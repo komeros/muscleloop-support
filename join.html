@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>MuscleLoop</title><meta property="og:title" content="MuscleLoop"><meta property="og:description" content="Join my training group · Antrenman grubuma katıl">
+<title>MuscleLoop</title><meta property="og:title" content="MuscleLoop"><meta property="og:description" content="Train together · Birlikte antrenman yapalım">
 <style>:root{color-scheme:light dark;--ink:#171a2b;--soft:#5b6078;--page:#f7f7fc;--accent:#4338d6;--mark:#ff6a2b}
 @media(prefers-color-scheme:dark){:root{--ink:#eef0ff;--soft:#a9aec9;--page:#11131f;--accent:#a49dff}}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -9,18 +9,29 @@ p{margin:.5em 0}li{margin:.3em 0}li::marker{color:var(--mark)}a{color:var(--acce
 main{text-align:center}.code{font:800 2.4rem ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--accent);margin:1.2rem 0}
 .go{display:inline-block;background:linear-gradient(120deg,#4338d6,#c42a72);color:#fff;text-decoration:none;font-weight:700;padding:.9rem 2.2rem;border-radius:99px}</style></head><body><main>
 <h1 id="title">You are invited to a group</h1><p id="how">Open the invitation in MuscleLoop, or type this code under Community, Groups, Join with code.</p>
-<p class="code" id="code"></p><p><a class="go" id="go" href="#">Open in MuscleLoop</a></p><p class="soft" id="none" hidden>This link has no group code.</p></main>
+<p class="code" id="code"></p><p><a class="go" id="go" href="#">Open in MuscleLoop</a></p><p class="soft" id="none" hidden>This link has no code.</p></main>
 <script>
-const code = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, ""), get = id => document.getElementById(id), good = code.length === 8;
+const parts = location.hash.slice(1).split("-"), kinds = ["invite", "gym", "coach"], kind = kinds.includes(parts[0]) ? parts.shift() : "join";
+const code = parts.join("").toUpperCase().replace(/[^A-Z0-9]/g, ""), get = id => document.getElementById(id), good = code.length === 8;
+const words = {
+  en: { invite: ["Train with me", "Open the invitation in MuscleLoop, or type this code under Community, Friends, Invite friends."],
+        gym: ["You are invited to a gym", "Open the invitation in MuscleLoop, or type this code under Workouts, Gym, Join a gym."],
+        coach: ["A trainer invites you", "Open the invitation in MuscleLoop, or type this code under Workouts, Gym, My trainer."] },
+  tr: { invite: ["Benimle antrenman yap", "Daveti MuscleLoop'ta aç ya da bu kodu Topluluk, Arkadaşlar, Arkadaşını davet et bölümüne yaz."],
+        gym: ["Bir salona davet edildin", "Daveti MuscleLoop'ta aç ya da bu kodu Antrenmanlar, Salon, Bir salona katıl bölümüne yaz."],
+        coach: ["Bir eğitmen seni davet ediyor", "Daveti MuscleLoop'ta aç ya da bu kodu Antrenmanlar, Salon, Eğitmenim bölümüne yaz."] }
+};
 if ((navigator.language || "en").startsWith("tr")) {
   document.documentElement.lang = "tr";
   get("title").textContent = "Bir gruba davet edildin";
   get("how").textContent = "Daveti MuscleLoop'ta aç ya da bu kodu Topluluk, Gruplar, Kodla katıl bölümüne yaz.";
   get("go").textContent = "MuscleLoop'ta aç";
-  get("none").textContent = "Bu bağlantıda grup kodu yok.";
+  get("none").textContent = "Bu bağlantıda kod yok.";
 }
+const own = words[document.documentElement.lang][kind];
+if (own) [get("title").textContent, get("how").textContent] = own;
 get("code").textContent = good ? code.slice(0, 4) + "-" + code.slice(4) : "";
-get("go").href = "muscleloop://join/" + code;
+get("go").href = "muscleloop://" + kind + "/" + code;
 get("go").hidden = get("how").hidden = !good;
 if (!good) get("go").style.display = "none";
 get("none").hidden = good;
